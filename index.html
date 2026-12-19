@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>PS5</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#02040c"><meta name="mobile-web-app-capable" content="yes">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;background:#02040c;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;user-select:none}
+#bg{position:fixed;inset:0;background:radial-gradient(120% 90% at 70% 0%,#0a1a3a,#02040c) center/cover}
+#sh{position:fixed;inset:0;background:linear-gradient(90deg,#000c,#0000 65%),linear-gradient(0deg,#000e,#0000 50%),linear-gradient(180deg,#000b,#0000 30%)}
+.top{position:fixed;top:0;left:0;right:0;display:flex;justify-content:space-between;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 2.2vh) 4vw 0;font-size:2.4vh}
+.tabs b{margin-right:2.5vw}.tabs span{color:#fff8}.top div:last-child{display:flex;gap:3vw;align-items:center}
+#sb{cursor:pointer}#pd{opacity:.3}
+#row{position:fixed;top:calc(env(safe-area-inset-top,0px) + 9vh);left:0;right:0;display:flex;gap:3.2vh;padding:1vh 4vw 6vh;overflow-x:auto;scrollbar-width:none;align-items:flex-start}
+#row::-webkit-scrollbar{display:none}
+.t{flex:none;width:9vh;height:9vh;position:relative;cursor:pointer}
+.t.s{z-index:1}
+.ic{width:100%;height:100%;border-radius:16%;overflow:hidden;display:grid;place-items:center;font-size:4.5vh;background:#1b2a4d;transition:transform .16s ease-out;transform-origin:left top}
+.ic img{width:100%;height:100%;object-fit:cover;display:block}
+.t.s .ic{outline:.4vh solid #fff;outline-offset:.4vh;transform:scale(1.3)}
+.lab{display:none;position:absolute;top:calc(130% + 1.4vh);left:0;font-size:2.2vh;white-space:nowrap}
+.t.s .lab{display:block;animation:fi .2s}
+#info{position:fixed;left:4vw;bottom:11vh;max-width:62vw}
+#kick{color:#fffa;font-size:2.2vh}
+#title{font-size:5vh;font-weight:600;margin:1vh 0}
+#sub{color:#fffb;font-size:2.4vh}
+#play{display:inline-block;margin-top:2vh;padding:1.4vh 4vh;border-radius:5vh;background:#fff;color:#000;font-size:2.4vh;font-weight:600;cursor:pointer}
+.hint{position:fixed;left:4vw;right:4vw;bottom:calc(env(safe-area-inset-bottom,0px) + 2vh);display:flex;gap:3vw;color:#fffa;font-size:2vh}
+#toast{position:fixed;left:50%;bottom:9vh;transform:translateX(-50%);background:#000d;padding:1vh 3vh;border-radius:4vh;font-size:2vh;display:none;z-index:9}
+#ov{position:fixed;inset:0;background:#050a18f5;display:none;flex-direction:column;padding:calc(env(safe-area-inset-top,0px) + 2vh) 4vw calc(env(safe-area-inset-bottom,0px) + 2vh);z-index:5}
+#ov.on{display:flex}
+.oh{display:flex;gap:2vw}
+#q{flex:1;font-size:3vh;padding:1.2vh 2vh;border-radius:1.5vh;border:2px solid #fff4;background:#0b1530;color:#fff;min-width:0}
+#cl{display:grid;place-items:center;width:6vh;font-size:3vh;background:#1b2a4d;border-radius:1.5vh;cursor:pointer}
+#stat{color:#fffa;font-size:2vh;padding:.8vh 0;min-height:3.6vh}
+#rl{flex:1;overflow-y:auto;min-height:0}
+.r{display:flex;align-items:center;gap:2vh;padding:.8vh 1.2vh;border-radius:1.4vh;font-size:2.6vh;cursor:pointer}
+.r.f{background:#2f6bff}
+.r small{margin-left:auto;color:#fffa;font-size:1.9vh}
+.ri{width:6vh;height:6vh;border-radius:16%;overflow:hidden;display:grid;place-items:center;background:#1b2a4d;flex:none}
+.ri img{width:100%;height:100%}
+#kb{padding-top:1vh}
+.krow{display:flex;gap:.8vh;margin-top:.8vh}
+.k{flex:1;min-width:0;text-align:center;padding:1.5vh 0;border-radius:1vh;background:#1b2a4d;font-size:2.6vh;cursor:pointer}
+.k.w{flex:6}.k.f{background:#fff;color:#000}
+@keyframes fi{from{opacity:0}}@keyframes up{from{opacity:0;transform:translateY(1.5vh)}}
+#bg.f{animation:fi .3s}#info.a{animation:up .2s ease-out}#ov.on{animation:fi .15s}
+</style></head><body>
+<div id="bg"></div><div id="sh"></div>
+<div class="top"><div class="tabs"><b>Games</b><span>Media</span></div><div><span id="pd">🎮</span><span id="sb">🔍</span><span id="clk"></span></div></div>
+<div id="row"></div>
+<div id="info"><div id="kick"></div><div id="title"></div><div id="sub"></div><div id="play"></div></div>
+<div class="hint"><span>✕ Play</span><span>□ Search</span><span>△ Remove added game</span><span>◀ ▶ D-pad / stick</span></div>
+<div id="toast"></div>
+<div id="ov"><div class="oh"><input id="q" inputmode="none" autocomplete="off" placeholder="Search Roblox games, or type an Android package"><div id="cl">✕</div></div>
+<div id="stat"></div><div id="rl"></div><div id="kb"></div></div>
+<script>
+const API="roproxy.com"; // Roblox's own API blocks other sites in browsers; this mirror allows it. Change here if needed.
+const pkgL=p=>"intent:#Intent;package="+p+";S.browser_fallback_url="+encodeURIComponent("market://details?id="+p)+";end";
+const robL=id=>"intent://experiences/start?placeId="+id+"#Intent;scheme=roblox;package=com.roblox.client;S.browser_fallback_url="+encodeURIComponent("https://www.roblox.com/games/"+id)+";end";
+const SVG=t=>"data:image/svg+xml,"+encodeURIComponent(t);
+const RBX=SVG("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='#e2231a'/><g transform='rotate(-15 50 50)'><rect x='27' y='27' width='46' height='46' rx='3' fill='#fff'/><rect x='42' y='42' width='16' height='16' fill='#e2231a'/></g></svg>"),MCI=SVG("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' fill='#1f2a44'/><polygon points='12,33 50,52 50,90 12,71' fill='#8a5a2b'/><polygon points='50,52 88,33 88,71 50,90' fill='#6e4720'/><polygon points='12,33 50,52 50,63 12,44' fill='#4f9a2a'/><polygon points='50,52 88,33 88,44 50,63' fill='#3f7f22'/><polygon points='50,14 88,33 50,52 12,33' fill='#6bbf3a'/><g fill='#00000030'><rect x='20' y='56' width='6' height='6'/><rect x='32' y='66' width='6' height='6'/><rect x='62' y='66' width='6' height='6'/><rect x='72' y='52' width='6' height='6'/></g></svg>");
+const DEF=[{n:"Roblox",ic:RBX,pk:"com.roblox.client",e:"🟥",c:["#e2231a","#7a0f0a"]},{n:"Minecraft",ic:MCI,pk:"com.mojang.minecraftpe",e:"⛏️",c:["#6bbf3a","#3a2a14"]}];
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const jget=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return r.json()};
+const ICON=ids=>`https://thumbnails.${API}/v1/games/icons?universeIds=${ids}&returnPolicy=PlaceHolder&size=256x256&format=Png&isCircular=false`;
+let custom=ld("ps5c",[]),meta=ld("ps5m",{}),L=[],sel=0,shown=-1,rmArm=-1;
+const row=$("row"),ov=$("ov"),q=$("q"),stat=$("stat"),rl=$("rl"),kb=$("kb");
+function toast(m){const t=$("toast");t.textContent=m;t.style.display="block";clearTimeout(toast.h);toast.h=setTimeout(()=>t.style.display="none",2000)}
+function build(){L=DEF.concat(custom).map(g=>Object.assign({c:["#2a3b6b","#10182f"],e:"🎮"},g,g.p?meta[g.p]:{}))}
+function render(){
+  row.innerHTML="";shown=-1;
+  [{s:1},{s:2}].concat(L).forEach((g,i)=>{
+    const t=document.createElement("div");t.className="t";
+    t.innerHTML='<div class="ic" style="'+(g.s?"":"background:linear-gradient(145deg,"+g.c[0]+","+g.c[1]+")")+'">'+(g.s?(g.s===2?"📋":"🔍"):g.ic?'<img src="'+esc(g.ic)+'" alt="">':g.e)+'</div><div class="lab">'+(g.s?(g.s===2?"Paste Game":"Search"):esc(g.n))+"</div>";
+    t.onclick=()=>i===sel?go():pick(i);row.appendChild(t);
+  });
+  upd();
+}
+function upd(){
+  const g=sel>1?L[sel-2]:null;
+  if(shown!==sel){const o=row.children[shown];if(o)o.classList.remove("s");shown=sel}
+  const t=row.children[sel];t.classList.add("s");
+  const l=t.offsetLeft,w=t.offsetWidth,v=row.clientWidth,x=row.scrollLeft;
+  if(l<x+30)row.scrollTo({left:l-30,behavior:"smooth"});else if(l+w*2>x+v)row.scrollTo({left:l+w*2-v,behavior:"smooth"});
+  $("title").textContent=g?g.n:(sel?"Paste Game":"Search games");
+  $("kick").textContent=g?(g.p?"Roblox experience":"Android app"):"Roblox · Android";
+  $("sub").textContent=g?"":sel?"Copy a Roblox game ID or link, then press Play to paste it":"Find a Roblox game by name, or type an Android package name";
+  $("bg").style.backgroundImage=g&&g.th?'url("'+g.th+'")':"";
+  $("play").textContent=g?"▶  Play":sel?"📋  Paste":"🔍  Search";
+  const bg=$("bg"),inf=$("info");bg.classList.remove("f");inf.classList.remove("a");void bg.offsetWidth;bg.classList.add("f");inf.classList.add("a");
+}
+function pick(i){i=Math.max(0,Math.min(L.length+1,i));if(i!==sel){sel=i;rmArm=-1;upd()}}
+function go(){
+  if(!sel)return openS();
+  if(sel===1){openS();pasteClip();return}
+  const g=L[sel-2];toast("Launching "+g.n+"…");
+  const a=document.createElement("a");a.href=g.p?robL(g.p):pkgL(g.pk);a.target="_top";a.rel="noopener";
+  document.body.appendChild(a);a.click();a.remove();
+}
+function rm(){
+  const ci=sel-2-DEF.length;
+  if(ci<0)return toast("Only games you added can be removed");
+  if(rmArm!==sel){rmArm=sel;return toast("Press again to remove "+L[sel-2].n)}
+  custom.splice(ci,1);sv("ps5c",custom);rmArm=-1;sel=Math.min(sel,DEF.length+custom.length+1);build();render();
+}
+async function hydrate(){
+  try{
+    await Promise.all(L.filter(g=>g.p&&!g.u).map(async g=>{try{const r=await jget(`https://apis.${API}/universes/v1/places/${g.p}/universe`);if(r.universeId)meta[g.p]=Object.assign(meta[g.p]||{},{u:r.universeId})}catch(e){}}));
+    build();
+    const need=L.filter(g=>g.p&&g.u&&(!g.ic||!g.th));
+    if(!need.length){sv("ps5m",meta);return}
+    const ids=need.map(g=>g.u).join(",");
+    const [a,b]=await Promise.all([
+      jget(ICON(ids)).catch(()=>({data:[]})),
+      jget(`https://thumbnails.${API}/v1/games/multiget/thumbnails?universeIds=${ids}&countPerUniverse=1&defaults=true&size=768x432&format=Png&isCircular=false`).catch(()=>({data:[]}))]);
+    need.forEach(g=>{const m=meta[g.p]=meta[g.p]||{};
+      const i=a.data.find(d=>d.targetId==g.u);if(i&&i.imageUrl)m.ic=i.imageUrl;
+      const t=b.data.find(d=>d.universeId==g.u);if(t&&t.thumbnails&&t.thumbnails[0]&&t.thumbnails[0].imageUrl)m.th=t.thumbnails[0].imageUrl});
+    sv("ps5m",meta);build();render();
+  }catch(e){}
+}
+// ---- Search + on-screen keyboard ----
+const ROWS=[["1","2","3","4","5","6","7","8","9","0","⌫"],["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l","."],["⇧","z","x","c","v","b","n","m","-","_"],["Paste","space","Done"]];
+const kk=[];let kr=1,kc=0,shift=false,zone="kb",rf=0,res=[],st,lastF=null;
+const sid=(crypto.randomUUID&&crypto.randomUUID())||String(Date.now());
+function mkKb(){ROWS.forEach((r,i)=>{const d=document.createElement("div");d.className="krow";
+  kk[i]=r.map((k,j)=>{const e=document.createElement("div");e.className="k"+(k==="space"?" w":"");e.textContent=k;
+    e.onclick=()=>{kr=i;kc=j;zone="kb";press(k);fk()};d.appendChild(e);return e});kb.appendChild(d)})}
+function fk(){if(lastF)lastF.classList.remove("f");lastF=null;if(zone==="kb"){lastF=kk[kr][kc];lastF.classList.add("f")}}
+function press(k){
+  if(k==="⇧"){shift=!shift;kk.forEach((r,i)=>r.forEach((e,j)=>{const t=ROWS[i][j];if(/^[a-z]$/.test(t))e.textContent=shift?t.toUpperCase():t}));return}
+  if(k==="Paste"){pasteClip();return}
+  if(k==="Done"){clearTimeout(st);doSearch().then(()=>{if(res.length){zone="res";rf=0;drawRes();fk()}});return}
+  if(k==="⌫")q.value=q.value.slice(0,-1);
+  else q.value+=k==="space"?" ":(shift?k.toUpperCase():k);
+  q.dispatchEvent(new Event("input"));
+  if(shift&&k!=="⌫")press("⇧");
+}
+q.oninput=()=>{clearTimeout(st);st=setTimeout(doSearch,450)};
+function drawRes(){
+  rf=Math.min(rf,Math.max(0,res.length-1));
+  rl.innerHTML=res.map((r,i)=>'<div class="r'+(zone==="res"&&i===rf?" f":"")+'" data-i="'+i+'"><div class="ri">'+(r.ic?'<img src="'+esc(r.ic)+'" alt="">':r.pk?"📱":"🎮")+"</div><span>"+esc(r.n)+"</span><small>"+(r.pk?"Android app":"Roblox")+"</small></div>").join("");
+  const f=rl.querySelector(".f");if(f)f.scrollIntoView({block:"nearest"});
+}
+rl.onclick=e=>{const r=e.target.closest(".r");if(r)choose(+r.dataset.i)};
+function idFrom(t){t=(t||"").trim();const m=t.match(/roblox\.com\/(?:[a-z-]+\/)?games\/(\d+)/i);if(m)return m[1];return /^\d+$/.test(t)?t:null}
+async function lookupId(id){
+  let u=null;
+  try{u=(await jget(`https://apis.${API}/universes/v1/places/${id}/universe`)).universeId}catch(e){}
+  const d=await jget(`https://games.${API}/v1/games?universeIds=${u||id}`).catch(()=>null);
+  const g=d&&d.data&&d.data[0];if(!g)return null;
+  const r={n:g.name,u:g.id,p:g.rootPlaceId};
+  try{const a=await jget(ICON(r.u));if(a.data[0]&&a.data[0].imageUrl)r.ic=a.data[0].imageUrl}catch(e){}
+  return r;
+}
+async function pasteClip(){
+  let t="";
+  try{t=await navigator.clipboard.readText()}catch(e){stat.textContent="Clipboard blocked. Tap the box, then long-press to paste.";return}
+  const id=idFrom(t);
+  if(!id){stat.textContent="No Roblox ID on the clipboard";return}
+  q.value=id;clearTimeout(st);doSearch();
+}
+async function doSearch(){
+  const v=q.value.trim();res=[];
+  const nid=idFrom(v);
+  if(nid){stat.textContent="Looking up game…";try{const r=await lookupId(nid);if(q.value.trim()!==v)return;if(r){res.push(r);stat.textContent="";drawRes();return}}catch(e){}}
+  if(/^[a-z]\w*(\.\w+)+$/i.test(v))res.push({n:v,pk:v});
+  if(v.length<2){stat.textContent=res.length?"":"Type a game name";drawRes();return}
+  stat.textContent="Searching…";
+  try{
+    const d=await jget(`https://apis.${API}/search-api/omni-search?searchQuery=${encodeURIComponent(v)}&pageToken=&sessionId=${sid}&pageType=all`);
+    if(q.value.trim()!==v)return;
+    (d.searchResults||[]).forEach(s=>(s.contents||[]).forEach(c=>{if(c.contentType==="Game"&&res.length<9)res.push({n:c.name,u:c.universeId,p:c.rootPlaceId})}));
+    stat.textContent=res.length?"":"No results";drawRes();
+    const ids=res.filter(r=>r.u).map(r=>r.u).join(",");
+    if(ids){try{const a=await jget(ICON(ids));a.data.forEach(i=>res.forEach(r=>{if(r.u==i.targetId)r.ic=i.imageUrl}));drawRes()}catch(e){}}
+  }catch(e){stat.textContent="Search unavailable. Check your connection.";drawRes()}
+}
+function choose(i){
+  const r=res[i];if(!r)return;
+  if(r.pk){if(!custom.some(c=>c.pk===r.pk))custom.push({n:r.pk.split(".").pop(),pk:r.pk,e:"📱",c:["#7a5cff","#20124d"]})}
+  else{if(!custom.some(c=>c.p==r.p)&&!DEF.some(c=>c.p==r.p))custom.push({n:r.n,p:r.p});
+    meta[r.p]=Object.assign(meta[r.p]||{},{u:r.u},r.ic?{ic:r.ic}:{})}
+  sv("ps5c",custom);sv("ps5m",meta);build();
+  const idx=L.findIndex(g=>r.pk?g.pk===r.pk:g.p==r.p);
+  closeS();sel=idx+2;render();hydrate();
+}
+function openS(){ov.classList.add("on");q.value="";res=[];zone="kb";kr=1;kc=0;stat.textContent="Type a game name";drawRes();fk()}
+function closeS(){ov.classList.remove("on")}
+$("cl").onclick=closeS;$("sb").onclick=openS;$("play").onclick=go;
+// ---- Input: gamepad + keyboard share one handler ----
+const open=()=>ov.classList.contains("on");
+function act(a){open()?sA(a):hA(a)}
+function hA(a){if(a==="left")pick(sel-1);else if(a==="right")pick(sel+1);else if(a==="a")go();else if(a==="x")openS();else if(a==="y")rm()}
+function sA(a){
+  if(a==="sel"||a==="esc")return closeS();
+  if(zone==="res"){
+    if(a==="up"){if(rf>0)rf--}else if(a==="down"){if(rf<res.length-1)rf++;else zone="kb"}
+    else if(a==="a")return choose(rf);else if(a==="b")zone="kb";
+    drawRes();return fk();
+  }
+  const n=ROWS[kr].length;
+  if(a==="left")kc=Math.max(0,kc-1);else if(a==="right")kc=Math.min(n-1,kc+1);
+  else if(a==="up"||a==="down"){const nr=kr+(a==="up"?-1:1);
+    if(nr<0){if(res.length){zone="res";drawRes()}}
+    else if(nr<ROWS.length){kc=Math.round(kc/(n-1)*(ROWS[nr].length-1));kr=nr}}
+  else if(a==="a")press(ROWS[kr][kc]);else if(a==="b")press("⌫");else if(a==="x")press("space");else if(a==="y")press("⇧");else if(a==="start")press("Done");
+  fk();
+}
+addEventListener("keydown",e=>{
+  if(e.target===q){if(e.key==="Enter")doSearch();else if(e.key==="Escape")closeS();else if(e.key==="ArrowDown"&&res.length){zone="res";drawRes();fk()}return}
+  const m={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down",Enter:"a",Escape:"esc",Backspace:"b",Delete:"y"};
+  if(m[e.key]){act(m[e.key]);e.preventDefault()}
+});
+const hold={};let pad=null;
+function fire(k,on,now,rep){const h=hold[k]||(hold[k]={});if(on){if(!h.d){h.d=1;h.t=now+380;act(k)}else if(rep&&now>=h.t){h.t=now+90;act(k)}}else h.d=0}
+function poll(now){
+  const ps=navigator.getGamepads?navigator.getGamepads():[];let p=null;
+  for(const x of ps)if(x&&x.connected){p=x;break}
+  if(!!p!==pad){pad=!!p;$("pd").style.opacity=p?1:.3}
+  if(p){
+    const b=i=>p.buttons[i]&&p.buttons[i].pressed;let ax=p.axes[0]||0,ay=p.axes[1]||0;
+    if(p.mapping!=="standard"){const dx=p.axes[6]||0,dy=p.axes[7]||0;if(Math.abs(dx)>.6)ax=dx;if(Math.abs(dy)>.6)ay=dy;
+      const h=p.axes[9];if(typeof h==="number"&&Math.abs(h)<=1.01){if(h>=.4)ax=-1;else if(h<=-.4&&h>=-.8)ax=1}}
+    fire("left",b(14)||ax<-.6,now,1);fire("right",b(15)||ax>.6,now,1);fire("up",b(12)||ay<-.6,now,1);fire("down",b(13)||ay>.6,now,1);
+    fire("a",b(0),now);fire("b",b(1),now,open());fire("x",b(2),now);fire("y",b(3),now);fire("sel",b(8),now);fire("start",b(9),now);
+  }
+  requestAnimationFrame(poll);
+}
+const clk=()=>$("clk").textContent=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+setInterval(clk,20000);clk();
+if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+mkKb();build();render();hydrate();requestAnimationFrame(poll);
+</script></body></html>
